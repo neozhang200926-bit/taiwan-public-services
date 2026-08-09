@@ -5,6 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>法律 / 移民 / 兩岸政策 — 台灣公共服務整合平台</title>
   <link rel="stylesheet" href="../assets/shell.css" />
+  <style>
+    .content-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .content-item h2 { margin-top: 0; }
+    .disclaimer {
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-left: 3px solid var(--accent);
+      padding: 0.5rem 1rem;
+      margin: 1rem 0;
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
+    }
+    .source-link { font-weight: 600; }
+    .meta-line { font-size: 0.85rem; color: var(--muted); margin: 0.3rem 0; }
+    .content-error {
+      border: 1px solid #c0392b;
+      color: #c0392b;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+  </style>
 </head>
 <body>
   <header class="shell-nav">
@@ -14,15 +40,13 @@
   </header>
 
   <main>
-    <h1>法律 / 移民 / 兩岸政策 <span class="placeholder-badge">建置中</span></h1>
+    <h1>法律 / 移民 / 兩岸政策</h1>
     <p>
-      此模組將以台灣官方原文為準，提供歸納整理 + 原文連結。客觀事實類規定（如居留天數、探親手續）
-      將提供台灣與大陸對照表；涉及稱謂、立場、評論性內容則僅分區列示，並附中立性提示。
+      本頁以台灣官方原文為準，提供歸納整理 + 原文連結。客觀事實類規定（如居留天數、探親手續）
+      未來將提供台灣與大陸對照表；涉及稱謂、立場、評論性內容則僅分區列示，並附中立性提示。
     </p>
-    <p>
-      所有內容發佈前均需人工審核，並標示更新日期與「僅供參考，請以官方原文為準」之免責聲明。
-      目前為佔位頁面，尚未有實際內容。
-    </p>
+
+    <div id="content-list">載入中…</div>
   </main>
 
   <footer class="shell-footer">
@@ -31,5 +55,75 @@
     （AGPL-3.0）。本專案原始碼：
     <a href="#" id="repo-link">尚未發佈</a>
   </footer>
+
+  <script>
+    const CONTENT_FILES = ["../content/legal/short-term-family-visit-stay-period.md"];
+    const listEl = document.getElementById("content-list");
+
+    function parseFrontmatter(raw) {
+      const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+      if (!match) return { meta: {}, body: raw };
+      const meta = {};
+      match[1].split("\n").forEach((line) => {
+        const idx = line.indexOf(":");
+        if (idx === -1) return;
+        const key = line.slice(0, idx).trim();
+        const value = line.slice(idx + 1).trim();
+        meta[key] = value;
+      });
+      return { meta, body: match[2].trim() };
+    }
+
+    function renderMarkdownBody(md) {
+      const escaped = md
+        .split("\n\n")
+        .map((para) => {
+          const withBold = para
+            .trim()
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+          return `<p>${withBold}</p>`;
+        })
+        .join("\n");
+      return escaped;
+    }
+
+    function renderItem(meta, bodyHtml) {
+      // Hard error: source_url and last_updated are required — never publish without them.
+      if (!meta.source_url || !meta.last_updated) {
+        return `<div class="content-error">此內容缺少必要欄位（原文連結或更新日期），已拒絕發佈。</div>`;
+      }
+      const title = meta.title || "（未命名）";
+      const category = meta.category === "factual-comparable" ? "客觀事實類" : meta.category || "未分類";
+      return `
+        <article class="content-item">
+          <h2>${title}</h2>
+          <p class="meta-line">分類：${category}　｜　更新日期：${meta.last_updated}</p>
+          <p class="meta-line"><a class="source-link" href="${meta.source_url}" target="_blank" rel="noopener">查看官方原文 →</a></p>
+          <div class="disclaimer">僅供參考，請以官方原文為準。</div>
+          ${bodyHtml}
+        </article>
+      `;
+    }
+
+    Promise.all(
+      CONTENT_FILES.map((path) =>
+        fetch(path)
+          .then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.text();
+          })
+          .then((raw) => {
+            const { meta, body } = parseFrontmatter(raw);
+            return renderItem(meta, renderMarkdownBody(body));
+          })
+          .catch((err) => `<div class="content-error">載入失敗：${path}（${err.message}）</div>`)
+      )
+    ).then((htmlParts) => {
+      listEl.innerHTML = htmlParts.join("\n");
+    });
+  </script>
 </body>
 </html>
