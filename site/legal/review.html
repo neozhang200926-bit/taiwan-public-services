@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>待審核內容 — 維護者專用</title>
+  <link rel="stylesheet" href="../assets/shell.css" />
+  <style>
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .status-pending { background: #f5d76e33; color: #b7891a; }
+    .status-approved { background: #2ecc7133; color: #1e8449; }
+    .howto {
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-left: 3px solid var(--accent);
+      padding: 0.6rem 1rem;
+      margin: 1.5rem 0;
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
+    }
+  </style>
+</head>
+<body>
+  <header class="shell-nav">
+    <span class="brand"><a href="../">台灣公共服務整合平台</a></span>
+    <a href="../utilities/">公共事業</a>
+    <a href="./">法律 / 兩岸政策</a>
+  </header>
+
+  <main>
+    <h1>待審核內容（維護者專用）</h1>
+    <div class="howto">
+      這是內容審核清單，不對外公開連結。狀態為「待審核」的內容<strong>不會出現在公開頁面</strong>，
+      即使 AI 已經起草完成。要發佈，維護者需打開對應的 Markdown 檔案，
+      核對原文連結與內容無誤後，把 <code>status: pending</code> 改為 <code>status: approved</code>，
+      重新部署後才會出現在 <a href="./">法律 / 兩岸政策</a> 頁面。
+    </div>
+    <div id="review-list">載入中…</div>
+  </main>
+
+  <footer class="shell-footer">本頁不計入公開導覽，僅供維護者核對用。</footer>
+
+  <script>
+    const CONTENT_FILES = [
+      "../content/legal/short-term-family-visit-stay-period.md",
+      "../content/legal/mainland-family-visit-stay-period.md",
+      "../content/legal/taiwan-entry-document-name.md",
+      "../content/legal/mainland-entry-document-name.md",
+    ];
+    const listEl = document.getElementById("review-list");
+
+    function parseFrontmatter(raw) {
+      const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+      if (!match) return { meta: {}, body: raw };
+      const meta = {};
+      match[1].split("\n").forEach((line) => {
+        const idx = line.indexOf(":");
+        if (idx === -1) return;
+        meta[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+      });
+      return { meta, body: match[2].trim() };
+    }
+
+    Promise.all(
+      CONTENT_FILES.map((path) =>
+        fetch(path)
+          .then((res) => res.text())
+          .then((raw) => ({ path, ...parseFrontmatter(raw) }))
+      )
+    ).then((items) => {
+      listEl.innerHTML = items
+        .map((item) => {
+          const status = item.meta.status || "pending";
+          const badgeClass = status === "approved" ? "status-approved" : "status-pending";
+          const badgeText = status === "approved" ? "已審核・公開中" : "待審核・未公開";
+          return `
+            <div class="review-item">
+              <span class="status-badge ${badgeClass}">${badgeText}</span>
+              <h3>${item.meta.title || item.path}</h3>
+              <p>檔案：<code>${item.path}</code></p>
+              <p>分類：${item.meta.category || "未分類"}　｜　地區：${item.meta.region || "?"}</p>
+              <p><a href="${item.meta.source_url}" target="_blank" rel="noopener">原文連結</a></p>
+            </div>
+          `;
+        })
+        .join("\n");
+    });
+  </script>
+</body>
+</html>

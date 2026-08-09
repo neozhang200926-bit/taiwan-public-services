@@ -30,6 +30,32 @@
       padding: 1rem 1.25rem;
       margin: 1.5rem 0;
     }
+    section.category-block { margin-top: 2.5rem; }
+    section.category-block h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.4rem; }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+    }
+    .compare-table th, .compare-table td {
+      border: 1px solid var(--border);
+      padding: 0.9rem 1rem;
+      text-align: left;
+      vertical-align: top;
+      width: 50%;
+    }
+    .compare-table th { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+    .neutrality-notice {
+      font-size: 0.85rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      padding: 0.6rem 1rem;
+      margin: 1rem 0;
+    }
+    .unpaired-section { margin: 1.5rem 0; }
+    .unpaired-section h3 { margin-bottom: 0.3rem; }
   </style>
 </head>
 <body>
@@ -43,10 +69,10 @@
     <h1>法律 / 移民 / 兩岸政策</h1>
     <p>
       本頁以台灣官方原文為準，提供歸納整理 + 原文連結。客觀事實類規定（如居留天數、探親手續）
-      未來將提供台灣與大陸對照表；涉及稱謂、立場、評論性內容則僅分區列示，並附中立性提示。
+      提供台灣與大陸對照表；涉及稱謂、立場、評論性內容則僅分區列示，並附中立性提示，不做逐條配對。
     </p>
 
-    <div id="content-list">載入中…</div>
+    <div id="content-root">載入中…</div>
   </main>
 
   <footer class="shell-footer">
@@ -54,11 +80,17 @@
     <a href="https://github.com/taipei-doit/Taipei-City-Dashboard" target="_blank" rel="noopener">Taipei-City-Dashboard</a>
     （AGPL-3.0）。本專案原始碼：
     <a href="#" id="repo-link">尚未發佈</a>
+    　｜　<a href="./review.html">待審核內容（維護者專用）</a>
   </footer>
 
   <script>
-    const CONTENT_FILES = ["../content/legal/short-term-family-visit-stay-period.md"];
-    const listEl = document.getElementById("content-list");
+    const CONTENT_FILES = [
+      "../content/legal/short-term-family-visit-stay-period.md",
+      "../content/legal/mainland-family-visit-stay-period.md",
+      "../content/legal/taiwan-entry-document-name.md",
+      "../content/legal/mainland-entry-document-name.md",
+    ];
+    const rootEl = document.getElementById("content-root");
 
     function parseFrontmatter(raw) {
       const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -75,7 +107,7 @@
     }
 
     function renderMarkdownBody(md) {
-      const escaped = md
+      return md
         .split("\n\n")
         .map((para) => {
           const withBold = para
@@ -87,24 +119,28 @@
           return `<p>${withBold}</p>`;
         })
         .join("\n");
-      return escaped;
     }
 
-    function renderItem(meta, bodyHtml) {
-      // Hard error: source_url and last_updated are required — never publish without them.
-      if (!meta.source_url || !meta.last_updated) {
-        return `<div class="content-error">此內容缺少必要欄位（原文連結或更新日期），已拒絕發佈。</div>`;
-      }
-      const title = meta.title || "（未命名）";
-      const category = meta.category === "factual-comparable" ? "客觀事實類" : meta.category || "未分類";
+    function regionLabel(region) {
+      return region === "taiwan" ? "台灣" : region === "mainland" ? "大陸" : region;
+    }
+
+    function cellHtml(item) {
       return `
-        <article class="content-item">
-          <h2>${title}</h2>
-          <p class="meta-line">分類：${category}　｜　更新日期：${meta.last_updated}</p>
-          <p class="meta-line"><a class="source-link" href="${meta.source_url}" target="_blank" rel="noopener">查看官方原文 →</a></p>
-          <div class="disclaimer">僅供參考，請以官方原文為準。</div>
-          ${bodyHtml}
-        </article>
+        <p class="meta-line">更新日期：${item.meta.last_updated}</p>
+        ${renderMarkdownBody(item.body)}
+        <p class="meta-line"><a class="source-link" href="${item.meta.source_url}" target="_blank" rel="noopener">查看官方原文 →</a></p>
+      `;
+    }
+
+    function unpairedSectionHtml(item) {
+      return `
+        <div class="unpaired-section">
+          <h3>${item.meta.title}</h3>
+          <p class="meta-line">${regionLabel(item.meta.region)}官方　｜　更新日期：${item.meta.last_updated}</p>
+          ${renderMarkdownBody(item.body)}
+          <p class="meta-line"><a class="source-link" href="${item.meta.source_url}" target="_blank" rel="noopener">查看官方原文 →</a></p>
+        </div>
       `;
     }
 
@@ -117,12 +153,73 @@
           })
           .then((raw) => {
             const { meta, body } = parseFrontmatter(raw);
-            return renderItem(meta, renderMarkdownBody(body));
+            return { path, meta, body, error: null };
           })
-          .catch((err) => `<div class="content-error">載入失敗：${path}（${err.message}）</div>`)
+          .catch((err) => ({ path, meta: {}, body: "", error: err.message }))
       )
-    ).then((htmlParts) => {
-      listEl.innerHTML = htmlParts.join("\n");
+    ).then((items) => {
+      const errors = items.filter((i) => i.error);
+      // Hard error: source_url / last_updated missing — refuse to render, never fall back to publishing partial content.
+      const invalid = items.filter((i) => !i.error && (!i.meta.source_url || !i.meta.last_updated));
+      // Review gate: only status:approved items reach the public page (ticket 05).
+      const approved = items.filter(
+        (i) => !i.error && i.meta.source_url && i.meta.last_updated && i.meta.status === "approved"
+      );
+
+      let html = "";
+
+      if (errors.length || invalid.length) {
+        html += [...errors, ...invalid]
+          .map((i) => `<div class="content-error">內容缺少必要欄位或載入失敗，已拒絕發佈：${i.path}</div>`)
+          .join("\n");
+      }
+
+      const factual = approved.filter((i) => i.meta.category === "factual-comparable");
+      const contested = approved.filter((i) => i.meta.category === "contested-noncomparable");
+
+      // Group factual-comparable items by pair_id into comparison tables.
+      const pairs = {};
+      factual.forEach((item) => {
+        const key = item.meta.pair_id || item.path;
+        pairs[key] = pairs[key] || {};
+        pairs[key][item.meta.region] = item;
+      });
+
+      html += `<section class="category-block"><h2>客觀事實對照（台灣 / 大陸）</h2>`;
+      const pairKeys = Object.keys(pairs);
+      if (pairKeys.length === 0) {
+        html += `<p class="meta-line">目前無已審核之對照內容。</p>`;
+      }
+      pairKeys.forEach((key) => {
+        const pair = pairs[key];
+        const title = (pair.taiwan || pair.mainland).meta.title.replace(/^(台灣|大陸)/, "");
+        html += `
+          <h3>${title}</h3>
+          <table class="compare-table">
+            <thead><tr><th>台灣</th><th>大陸</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>${pair.taiwan ? cellHtml(pair.taiwan) : "（尚無已審核之台灣官方資料）"}</td>
+                <td>${pair.mainland ? cellHtml(pair.mainland) : "（尚無已審核之大陸官方資料）"}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      });
+      html += `</section>`;
+
+      html += `<section class="category-block"><h2>涉及稱謂 / 立場之內容（分區列示，不作配對）</h2>
+        <div class="neutrality-notice">以下內容各自呈現一方官方用語或立場，不代表本站對其正確性或立場之背書；兩岸對同一事物可能有不同稱謂，請對照理解。</div>`;
+      if (contested.length === 0) {
+        html += `<p class="meta-line">目前無已審核之相關內容。</p>`;
+      }
+      html += `<div><h4>台灣官方</h4>`;
+      contested.filter((i) => i.meta.region === "taiwan").forEach((i) => (html += unpairedSectionHtml(i)));
+      html += `</div><div><h4>大陸官方</h4>`;
+      contested.filter((i) => i.meta.region === "mainland").forEach((i) => (html += unpairedSectionHtml(i)));
+      html += `</div></section>`;
+
+      rootEl.innerHTML = html;
     });
   </script>
 </body>
