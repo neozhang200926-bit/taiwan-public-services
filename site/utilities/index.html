@@ -65,38 +65,53 @@
       return div.innerHTML;
     }
 
+    function renderOutages(data, sourceLabel) {
+      if (!Array.isArray(data) || data.length === 0) {
+        statusEl.textContent = "目前查無停水公告資料。";
+        return;
+      }
+      statusEl.textContent = `共 ${data.length} 筆公告（${sourceLabel}）`;
+      const items = data
+        .slice(0, 20)
+        .map((item) => {
+          const area = escapeHtml(item.SW_Area || item.Title || "（未提供地區）");
+          const date = escapeHtml(item.Date || "");
+          const time = escapeHtml(item.Time || "");
+          const pub = escapeHtml(item.PubDate || "");
+          const mapUrl = item.MapUrl || "#";
+          return `
+            <li class="outage-item">
+              <h3>${area}</h3>
+              <p class="outage-meta">停水時間：${date} ${time}</p>
+              <p class="outage-meta">發布日期：${pub}（民國年）　<a href="${mapUrl}" target="_blank" rel="noopener">查看地圖</a></p>
+            </li>
+          `;
+        })
+        .join("");
+      listEl.innerHTML = items;
+    }
+
+    const CACHE_URL = "../data/utilities-cache.json";
+
     fetch(API_URL)
       .then((res) => {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       })
-      .then((data) => {
-        if (!Array.isArray(data) || data.length === 0) {
-          statusEl.textContent = "目前查無停水公告資料。";
-          return;
-        }
-        statusEl.textContent = `共 ${data.length} 筆公告（資料每次載入即時抓取）`;
-        const items = data
-          .slice(0, 20)
-          .map((item) => {
-            const area = escapeHtml(item.SW_Area || item.Title || "（未提供地區）");
-            const date = escapeHtml(item.Date || "");
-            const time = escapeHtml(item.Time || "");
-            const pub = escapeHtml(item.PubDate || "");
-            const mapUrl = item.MapUrl || "#";
-            return `
-              <li class="outage-item">
-                <h3>${area}</h3>
-                <p class="outage-meta">停水時間：${date} ${time}</p>
-                <p class="outage-meta">發布日期：${pub}（民國年）　<a href="${mapUrl}" target="_blank" rel="noopener">查看地圖</a></p>
-              </li>
-            `;
+      .then((data) => renderOutages(data, "即時抓取"))
+      .catch(() => {
+        // Live fetch failed — fall back to the last-known-good cache refreshed by cron,
+        // instead of blanking the page or showing a bare error (fails safe).
+        statusEl.textContent = "即時資料暫時無法取得，改用最近一次快取…";
+        fetch(CACHE_URL)
+          .then((res) => {
+            if (!res.ok) throw new Error("no cache");
+            return res.json();
           })
-          .join("");
-        listEl.innerHTML = items;
-      })
-      .catch((err) => {
-        statusEl.textContent = "資料載入失敗，請稍後再試或直接查詢官方系統。（" + err.message + "）";
+          .then((data) => renderOutages(data, "快取資料，非即時"))
+          .catch(() => {
+            statusEl.textContent = "資料載入失敗，且無可用快取，請稍後再試或直接查詢官方系統。";
+          });
       });
   </script>
 </body>
