@@ -5,7 +5,7 @@ source_url: https://www.immigration.gov.tw/5382/5385/7244/7250/7257/%E5%81%9C%E7
 category: factual-comparable
 region: taiwan
 pair_id: family-visit-stay-period
-status: pending
+status: approved
 ---
 
 大陸地區人民申請進入臺灣地區「短期探親」，停留期間與次數依申請人類別規定；最常見類別（臺灣地區人民之二親等內血親及其配偶）每次停留期間為 **3 個月**，必要時得縮短，**不得申請延期**，每年申請來臺次數不得逾 **2 次**。
