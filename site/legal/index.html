@@ -192,7 +192,14 @@
       }
       pairKeys.forEach((key) => {
         const pair = pairs[key];
-        const title = (pair.taiwan || pair.mainland).meta.title.replace(/^(台灣|大陸)/, "");
+        // Derive a neutral pair heading from the first side's title, stripping the
+        // full regional-people prefix (e.g. 大陸地區人民短期探親… → 短期探親…) rather
+        // than only 大陸/台灣 — stripping just those leaves a meaningless 地區人民…
+        // fragment (seen live 2026-12-27 after the pair was completed).
+        const title = (pair.taiwan || pair.mainland).meta.title
+          .replace(/^(大陸|台灣)地區人民/, "")
+          .replace(/^(大陸|地區人民|居民|地區)/, "")
+          .replace(/^(大陸|台灣)/, "");
         html += `
           <h3>${title}</h3>
           <table class="compare-table">
