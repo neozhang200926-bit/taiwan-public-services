@@ -4,7 +4,7 @@
 
 **Blocked by:** 04, 05, 08
 
-**Status:** drafts revised & deployed; awaiting maintainer (Neo) review
+**Status:** done — Neo approved all 3 drafts 2026-12-27; all 4 items public
 
 ## Audit results (2026-12-27, all sources fetched from the SG host — the same vantage point the checker uses)
 
@@ -45,11 +45,11 @@
 | item | status | action needed |
 |---|---|---|
 | mainland-family-visit-stay-period | approved | none (re-verified ✅) |
-| short-term-family-visit-stay-period | pending | Neo: review revised draft vs 送件須知, approve or adjust |
-| taiwan-entry-document-name | pending | Neo: review re-anchored source + draft, approve or swap source |
-| mainland-entry-document-name | pending | Neo: review draft vs 办法第二十二条, approve |
+| short-term-family-visit-stay-period | **approved (Neo 2026-12-27)** | — |
+| taiwan-entry-document-name | **approved (Neo 2026-12-27)** | — |
+| mainland-entry-document-name | **approved (Neo 2026-12-27)** | — |
 
-Public `/legal/` still renders only the approved item (half of the family-visit pair) until Neo approves.
+All 4 items public. The family-visit comparison pair renders both sides for the first time.
 
 ## Follow-ups (not done here)
 
@@ -59,4 +59,6 @@ Public `/legal/` still renders only the approved item (half of the family-visit 
 
 ## Comments
 
-- 2026-12-27: All four sources fetched and read in full from the SG host. Revised drafts for items 2 & 3 deployed to `/var/www/taiwan-public-services/content/legal/` (both remain `pending`, so nothing new is public). Checker re-run clean: all four `no change`, statuses untouched.
+- 2026-12-27: Neo approved the 3 corrected drafts (「批准」). Repo + server copies flipped `pending` → `approved` (commit ccb1d7b); checker re-run clean (4× `no change`, no flips). Browser-verified live render: pair table both cells filled, contested section both items, 0 error boxes, 0 placeholders.
+- 2026-12-27 (post-approval polish): the completed pair exposed a renderer heading bug — the pair `<h3>` stripped only 大陸/台灣 from 「大陸地區人民短期探親停留期限」, rendering the meaningless fragment 「地區人民短期探親停留期限」. Fixed the derivation to strip the full official term as one unit (commit after ccb1d7b); live-verified heading = 「短期探親停留期限」. No content text changed.
+- 2026-12-27: All four sources fetched and read in full from the SG host. Revised drafts for items 2 & 3 deployed to `/var/www/taiwan-public-services/content/legal/` (both remain `pending`, so nothing new was public). Checker re-run clean: all four `no change`, statuses untouched.
