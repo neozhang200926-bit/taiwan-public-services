@@ -11,8 +11,16 @@
 
 ## Status
 
-Ticket 01 (scaffold + shell, deployed offshore) — shell built, deploy pending.
+Ticket 01 (scaffold + shell) — deployed since 2026-08-07 on Oracle Singapore E2 (`neo-e2-sg-free`, `161.118.218.118`, nginx `/var/www/taiwan-public-services`). Since 2026-12-26 served over HTTPS at **https://sg-e2.3kms.uk**（CF A 记录灰云 + Let's Encrypt 证书自动续期；`/`、`/utilities/`、`/legal/` 均 200，2026-12-26 实测）。机器档案见 `AI/projects/servers/README.md` #8。
+
+Tickets 02–07 — utilities live data + legal content scaffold + classification rendering + review workflow + both scheduled automations — all done (see `.scratch/mvp-platform/issues/`).
+
+Ticket 08 (2026-12-27) — legal-source checker reliability: token/counter normalization + DNS-over-HTTPS fallback for `.gov.cn` sources. Verified over 4 consecutive runs.
+
+Ticket 09 (2026-12-27) — review queue re-verified against current official sources; two drafts corrected (over-generalized stay-period rules; stale source citation re-anchored). Drafts remain `pending` for maintainer review.
+
+Ticket 10 (2026-12-27) — source published under AGPL-3.0 at https://github.com/neozhang200926-bit/taiwan-public-services (LICENSE + NOTICE.md); site footer + homepage updated accordingly.
 
 ## License
 
-The utilities dashboard module (once forked from [Taipei-City-Dashboard](https://github.com/taipei-doit/Taipei-City-Dashboard)) is AGPL-3.0. This project's own source will be published under an AGPL-3.0-compatible license to satisfy the network-use disclosure clause.
+The project is published under **AGPL-3.0** (see `LICENSE`). The utilities dashboard module references [Taipei-City-Dashboard](https://github.com/taipei-doit/Taipei-City-Dashboard) (AGPL-3.0) as its architectural inspiration; **no upstream code is copied** — see `NOTICE.md` for the full provenance statement.
