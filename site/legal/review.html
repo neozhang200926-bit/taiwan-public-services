@@ -3,53 +3,51 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>待審核內容 — 維護者專用</title>
-  <link rel="stylesheet" href="../assets/shell.css" />
-  <style>
-    .review-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
-      margin: 1rem 0;
-    }
-    .status-badge {
-      display: inline-block;
-      padding: 0.15rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    .status-pending { background: #f5d76e33; color: #b7891a; }
-    .status-approved { background: #2ecc7133; color: #1e8449; }
-    .howto {
-      font-size: 0.85rem;
-      color: var(--muted);
-      border-left: 3px solid var(--accent);
-      padding: 0.6rem 1rem;
-      margin: 1.5rem 0;
-      background: color-mix(in srgb, var(--accent) 6%, transparent);
-    }
-  </style>
+  <title>待審核內容 — 維護者專用 — 台灣公共服務整合平台</title>
+  <link rel="stylesheet" href="../assets/shell.css?v=2" />
 </head>
 <body>
+  <div class="shell-topbar"></div>
   <header class="shell-nav">
-    <span class="brand"><a href="../">台灣公共服務整合平台</a></span>
-    <a href="../utilities/">公共事業</a>
-    <a href="./">法律 / 兩岸政策</a>
+    <div class="shell-nav-inner">
+      <a class="shell-brand" href="../">
+        <span class="shell-brand-mark" aria-hidden="true">公</span>
+        <span class="shell-brand-text">
+          <span class="shell-brand-name">台灣公共服務整合平台</span>
+          <span class="shell-brand-sub">PUBLIC SERVICES PLATFORM</span>
+        </span>
+      </a>
+      <nav class="shell-nav-links" aria-label="主導覽">
+        <a href="../utilities/">公共事業</a>
+        <a href="./">法律 / 兩岸政策</a>
+      </nav>
+    </div>
   </header>
 
+  <div class="page-band">
+    <div class="page-band-inner">
+      <h1>待審核內容（維護者專用）</h1>
+      <p>內容審核清單。本頁不對外公開連結，僅供維護者核對。</p>
+    </div>
+  </div>
+
   <main>
-    <h1>待審核內容（維護者專用）</h1>
-    <div class="howto">
-      這是內容審核清單，不對外公開連結。狀態為「待審核」的內容<strong>不會出現在公開頁面</strong>，
-      即使 AI 已經起草完成。要發佈，維護者需打開對應的 Markdown 檔案，
-      核對原文連結與內容無誤後，把 <code>status: pending</code> 改為 <code>status: approved</code>，
-      重新部署後才會出現在 <a href="./">法律 / 兩岸政策</a> 頁面。
+    <div class="info-box warn">
+      <strong>審核流程：</strong>狀態為「待審核」的內容<strong>不會出現在公開頁面</strong>，即使 AI 已起草完成。
+      要发布，維護者需打開對應的 Markdown 檔案，核對原文連結與內容無誤後，把
+      <code>status: pending</code> 改為 <code>status: approved</code>，重新部署後才會出現在
+      <a href="./">法律 / 兩岸政策</a> 頁面。
     </div>
     <div id="review-list">載入中…</div>
   </main>
 
-  <footer class="shell-footer">本頁不計入公開導覽，僅供維護者核對用。</footer>
+  <footer class="shell-footer">
+    <div class="shell-footer-inner">
+      <div class="shell-footer-bottom">
+        本頁不計入公開導覽，僅供維護者核對用。
+      </div>
+    </div>
+  </footer>
 
   <script>
     const CONTENT_FILES = [
@@ -89,7 +87,7 @@
               <span class="status-badge ${badgeClass}">${badgeText}</span>
               <h3>${item.meta.title || item.path}</h3>
               <p>檔案：<code>${item.path}</code></p>
-              <p>分類：${item.meta.category || "未分類"}　｜　地區：${item.meta.region || "?"}</p>
+              <p>分類：${item.meta.category || "未分類"} ｜ 地區：${item.meta.region || "?"}</p>
               <p><a href="${item.meta.source_url}" target="_blank" rel="noopener">原文連結</a></p>
             </div>
           `;

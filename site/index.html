@@ -4,41 +4,77 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>台灣公共服務整合平台</title>
-  <link rel="stylesheet" href="./assets/shell.css" />
+  <meta name="description" content="整合台灣公共事業數據與法律／移民／兩岸政策資訊的民間公開資訊站。" />
+  <link rel="stylesheet" href="./assets/shell.css?v=2" />
 </head>
 <body>
+  <div class="shell-topbar"></div>
   <header class="shell-nav">
-    <span class="brand">台灣公共服務整合平台</span>
-    <a href="./utilities/">公共事業</a>
-    <a href="./legal/">法律 / 兩岸政策</a>
-    <a href="https://github.com/neozhang200926-bit/taiwan-public-services" target="_blank" rel="noopener">查看源碼</a>
+    <div class="shell-nav-inner">
+      <a class="shell-brand" href="./">
+        <span class="shell-brand-mark" aria-hidden="true">公</span>
+        <span class="shell-brand-text">
+          <span class="shell-brand-name">台灣公共服務整合平台</span>
+          <span class="shell-brand-sub">PUBLIC SERVICES PLATFORM</span>
+        </span>
+      </a>
+      <nav class="shell-nav-links" aria-label="主導覽">
+        <a href="./utilities/">公共事業</a>
+        <a href="./legal/">法律 / 兩岸政策</a>
+        <a href="https://github.com/neozhang200926-bit/taiwan-public-services" target="_blank" rel="noopener">查看源碼</a>
+      </nav>
+    </div>
   </header>
 
   <main>
-    <h1>歡迎</h1>
-    <p>
-      這是一個整合台灣公共事業數據與法律 / 移民 / 兩岸政策資訊的平台。
-      兩個模組均已上線：公共事業看板即時抓取開放資料；法律模組內容經
-      「AI 起草 → 人工審核 → 發佈」流程，僅呈現已審核內容。
-    </p>
+    <section class="hero">
+      <h1>歡迎來到台灣公共服務整合平台</h1>
+      <p>
+        整合公共事業即時數據與法律／移民／兩岸政策資訊：客觀事實提供兩岸並列對照，
+        涉及稱謂與立場之內容僅分區列示並附中立性提示；法規內容經人工審核後发布，皆附官方原文連結。
+      </p>
+    </section>
 
-    <ul>
-      <li>
-        <a href="./utilities/">公共事業數據看板</a>
-        <span class="placeholder-badge">已上線</span>
-      </li>
-      <li>
-        <a href="./legal/">法律 / 移民 / 兩岸政策</a>
-        <span class="placeholder-badge">已上線</span>
-      </li>
-    </ul>
+    <div class="card-grid">
+      <div class="card">
+        <h3><a href="./utilities/">公共事業數據看板</a> <span class="badge badge-online">已上線</span></h3>
+        <p>臺北自來水事業處停水公告開放資料，即時抓取、未經人工編輯。</p>
+      </div>
+      <div class="card">
+        <h3><a href="./legal/">法律 / 移民 / 兩岸政策</a> <span class="badge badge-online">已上線</span></h3>
+        <p>以官方原文為準的歸納整理＋原文連結；「AI 起草 → 人工審核 → 发布」，僅呈現已審核內容。</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">本站原則</h2>
+    <div class="info-box">
+      <strong>客觀事實可對照，立場內容不裁決。</strong>
+      居留天數、探親手續等可獨立核實的事實，提供台灣／大陸並列對照表，各附官方原文；
+      涉及稱謂、地位、政策理由等爭議性內容，僅分區列示雙方官方用語並附中立性提示，
+      不作強行配對、不評斷對錯。
+    </div>
+    <div class="info-box">
+      <strong>每一條法規內容都經人工審核。</strong>
+      AI 起草的摘要一律先进入「待審核」队列，由維護者核對官方原文後才发布；
+      每項內容標註更新日期並附官方原文連結。本站內容僅供參考，請以官方原文為準。
+    </div>
   </main>
 
   <footer class="shell-footer">
-    本站看板構想與架構參考自
-    <a href="https://github.com/taipei-doit/Taipei-City-Dashboard" target="_blank" rel="noopener">Taipei-City-Dashboard</a>
-    （AGPL-3.0，未使用其程式碼）。本專案原始碼：
-    <a href="https://github.com/neozhang200926-bit/taiwan-public-services" target="_blank" rel="noopener">GitHub（AGPL-3.0）</a>
+    <div class="shell-footer-inner">
+      <div>
+        <h4>關於本站</h4>
+        <p>本站為民間資訊整理平台，非政府機關網站；內容僅供參考，請以各官方原文為準。</p>
+      </div>
+      <div>
+        <h4>授權與源碼</h4>
+        <p>看板構想與架構參考自 <a href="https://github.com/taipei-doit/Taipei-City-Dashboard" target="_blank" rel="noopener">Taipei-City-Dashboard</a>（AGPL-3.0，未使用其程式碼）。</p>
+        <p>本專案原始碼：<a href="https://github.com/neozhang200926-bit/taiwan-public-services" target="_blank" rel="noopener">GitHub（AGPL-3.0）</a></p>
+      </div>
+      <div class="shell-footer-bottom">
+        部分資料為頁面載入時即時抓取之公開資料；資料如有疑義，請以原始發布機關為準。
+      </div>
+    </div>
   </footer>
 </body>
 </html>

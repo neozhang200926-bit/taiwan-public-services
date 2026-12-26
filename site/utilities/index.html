@@ -4,54 +4,58 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>公共事業數據看板 — 台灣公共服務整合平台</title>
-  <link rel="stylesheet" href="../assets/shell.css" />
-  <style>
-    .outage-list { list-style: none; padding: 0; margin: 1.5rem 0; }
-    .outage-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
-      margin-bottom: 0.75rem;
-    }
-    .outage-item h3 { margin: 0 0 0.4rem; font-size: 1rem; }
-    .outage-meta { color: var(--muted); font-size: 0.85rem; margin: 0.2rem 0; }
-    .outage-meta a { color: var(--accent); }
-    .source-note {
-      font-size: 0.85rem;
-      color: var(--muted);
-      border-left: 3px solid var(--accent);
-      padding: 0.5rem 1rem;
-      margin: 1.5rem 0;
-      background: color-mix(in srgb, var(--accent) 6%, transparent);
-    }
-    .status-line { color: var(--muted); font-size: 0.9rem; }
-  </style>
+  <link rel="stylesheet" href="../assets/shell.css?v=2" />
 </head>
 <body>
+  <div class="shell-topbar"></div>
   <header class="shell-nav">
-    <span class="brand"><a href="../">台灣公共服務整合平台</a></span>
-    <a href="./" aria-current="page">公共事業</a>
-    <a href="../legal/">法律 / 兩岸政策</a>
+    <div class="shell-nav-inner">
+      <a class="shell-brand" href="../">
+        <span class="shell-brand-mark" aria-hidden="true">公</span>
+        <span class="shell-brand-text">
+          <span class="shell-brand-name">台灣公共服務整合平台</span>
+          <span class="shell-brand-sub">PUBLIC SERVICES PLATFORM</span>
+        </span>
+      </a>
+      <nav class="shell-nav-links" aria-label="主導覽">
+        <a href="./" aria-current="page">公共事業</a>
+        <a href="../legal/">法律 / 兩岸政策</a>
+        <a href="https://github.com/neozhang200926-bit/taiwan-public-services" target="_blank" rel="noopener">查看源碼</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    <h1>公共事業數據看板</h1>
-    <p class="source-note">
-      資料來源：<a href="https://www.water.gov.taipei/" target="_blank" rel="noopener">臺北自來水事業處</a> 停水公告開放資料，即時抓取，未經人工編輯。
-      本頁僅呈現原始資料，如有疑義請以
-      <a href="https://webs.water.gov.taipei/wateroff/xowb/" target="_blank" rel="noopener">官方停水公告查詢系統</a>為準。
-    </p>
+  <div class="page-band">
+    <div class="page-band-inner">
+      <h1>公共事業數據看板</h1>
+      <p>民生公共事業即時資料，直接取自官方開放資料，未經人工編輯。</p>
+    </div>
+  </div>
 
-    <h2>近期停水公告</h2>
+  <main>
+    <div class="info-box">
+      <strong>資料來源：</strong><a href="https://www.water.gov.taipei/" target="_blank" rel="noopener">臺北自來水事業處</a>
+      停水公告開放資料，於頁面載入時即時抓取。本頁僅呈現原始資料；如有疑義，請以
+      <a href="https://webs.water.gov.taipei/wateroff/xowb/" target="_blank" rel="noopener">官方停水公告查詢系統</a>為準。
+    </div>
+
+    <h2 class="section-title">近期停水公告</h2>
     <p class="status-line" id="status">載入中…</p>
     <ul class="outage-list" id="outage-list"></ul>
   </main>
 
   <footer class="shell-footer">
-    本站看板構想與架構參考自
-    <a href="https://github.com/taipei-doit/Taipei-City-Dashboard" target="_blank" rel="noopener">Taipei-City-Dashboard</a>
-    （AGPL-3.0，未使用其程式碼）。本專案原始碼：
-    <a href="https://github.com/neozhang200926-bit/taiwan-public-services" target="_blank" rel="noopener">GitHub（AGPL-3.0）</a>
+    <div class="shell-footer-inner">
+      <div>
+        <h4>關於本站</h4>
+        <p>本站為民間資訊整理平台，非政府機關網站；內容僅供參考，請以各官方原文為準。</p>
+      </div>
+      <div>
+        <h4>授權與源碼</h4>
+        <p>看板構想與架構參考自 <a href="https://github.com/taipei-doit/Taipei-City-Dashboard" target="_blank" rel="noopener">Taipei-City-Dashboard</a>（AGPL-3.0，未使用其程式碼）。</p>
+        <p>本專案原始碼：<a href="https://github.com/neozhang200926-bit/taiwan-public-services" target="_blank" rel="noopener">GitHub（AGPL-3.0）</a></p>
+      </div>
+    </div>
   </footer>
 
   <script>
@@ -83,7 +87,7 @@
             <li class="outage-item">
               <h3>${area}</h3>
               <p class="outage-meta">停水時間：${date} ${time}</p>
-              <p class="outage-meta">發布日期：${pub}（民國年）　<a href="${mapUrl}" target="_blank" rel="noopener">查看地圖</a></p>
+              <p class="outage-meta">發布日期：${pub}（民國年） <a href="${mapUrl}" target="_blank" rel="noopener">查看地圖</a></p>
             </li>
           `;
         })
